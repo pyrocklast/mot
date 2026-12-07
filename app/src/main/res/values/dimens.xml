@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher text sizes. The home screen's are in dp: they follow the screen (HomeFit sets them
-     from its width, and app names from their own setting), not Android's text size. These are
-     the starting points; the small text of tips and the drawer's Private space row is in sp. -->
+<!-- Launcher text sizes. The home screen's are in dp, not following Android's text size: HomeFit
+     sets the time to the lock screen's size, the date from the screen's width, and app names
+     from their own setting. These are the starting points; the small text of tips and the
+     drawer's Private space row is in sp. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <dimen name="app_name_size" tools:ignore="SpUsage">34dp</dimen>
-    <dimen name="clock_size" tools:ignore="SpUsage">64dp</dimen>
+    <dimen name="clock_size" tools:ignore="SpUsage">87dp</dimen>
     <dimen name="date_size" tools:ignore="SpUsage">21dp</dimen>
     <dimen name="small_size">18sp</dimen>
 
     <!-- The drawer: the search box sits on the time's line (HomeFit places it), the word
-         "Settings" in the middle of that line, and the names this far below it, wherever the
-         keyboard is. What you type stops short of the word, which is as wide as the word is, so
-         Drawer.placeHeader measures it rather than keeping a fixed space for it -->
+         "Settings" on its own line above it (Drawer.placeHeader), and the names this far below
+         it, wherever the keyboard is -->
     <dimen name="drawer_below_search">20dp</dimen>
 
     <!-- The least anything you tap may be -->

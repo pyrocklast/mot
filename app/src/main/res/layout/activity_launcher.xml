@@ -18,13 +18,16 @@
             android:layout_marginHorizontal="12dp"
             android:orientation="vertical">
 
-            <!-- The time, kept current by the home screen's minute tick (TimeText) -->
+            <!-- The time, kept current by the home screen's minute tick (TimeText). It and the
+                 date start where the lock screen's do: 28 dp and 32 dp from the screen's edge,
+                 a little in from the names' 24 -->
             <TextView
                 android:id="@+id/clock"
                 style="@style/Mot.Text.Clock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
                 tools:text="9:41" />
 
             <TextView
@@ -32,7 +35,8 @@
                 style="@style/Mot.Text.Date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="12dp"
                 tools:text="lundi 9 novembre" />
         </LinearLayout>
 

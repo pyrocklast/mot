@@ -29,7 +29,7 @@ class HomeFitBalanceTest {
         assertEquals(0, HomeFit.slots(room = 500, row = 0, safety = 2))
     }
 
-    // The time and date grow with the screen's width
+    // The date grows with the screen's width; the time keeps the lock screen's size
 
     @Test fun `a 360 dp screen is the starting point`() {
         assertEquals(1f, HomeFit.growth(360), 0.001f)
@@ -45,34 +45,39 @@ class HomeFitBalanceTest {
         assertEquals(1f, HomeFit.growth(320), 0.001f)
     }
 
-    // The time and date, placed by what you see. A 360 dp phone at one pixel to the dp: the
-    // time's view has its baseline 68 below its top and ends 18 under it, its figures 46 tall;
-    // the date's baseline is 23 below its view's top, its capitals 15 tall, descenders 4 deep.
+    // The time and date, placed by what you see, where the lock screen has them. A phone at one
+    // pixel to the dp with a 24 dp status bar, so the figures start at 24 + 53 = 77: the time's
+    // view has its baseline 92 below its top and ends 24 under it, its figures 62 tall; the
+    // date's baseline is 23 below its view's top, its capitals 15 tall, descenders 4 deep.
 
     private fun place(showTime: Boolean = true, showDate: Boolean = true) = HomeFit.placeClock(
-        inkTop = 72, showTime = showTime, showDate = showDate,
-        timeBaseline = 68, timeBottom = 18, figures = 46,
+        inkTop = 77, showTime = showTime, showDate = showDate,
+        timeBaseline = 92, timeBottom = 24, figures = 62,
         dateBaseline = 23, capitals = 15, descenders = 4,
-        gap = 16, underClock = 24,
+        dateLine = 40, underClock = 24,
     )
 
-    @Test fun `the figures start where the time should, and the date's capitals 16 under them`() {
+    @Test fun `the figures start where the lock screen's do, and the date's line is 40 under the time's`() {
         val place = place()
-        assertEquals(50, place.top)                   // 50 + 68 - 46: the figures' top is at 72
-        assertEquals(-10, place.dateMargin)           // the date's baseline at 118 + 16 + 15
-        assertEquals(177, place.namesTop)             // 24 under the date's descenders
+        assertEquals(47, place.top)                   // 47 + 92 - 62: the figures' top is at 77
+        assertEquals(139, place.headerBaseline)       // the time's baseline
+        assertEquals(-7, place.dateMargin)
+        // The date's baseline: under the time's view (its top, baseline and bottom), the margin,
+        // then the date's own baseline
+        assertEquals(139 + 40, place.top + 92 + 24 + place.dateMargin + 23)
+        assertEquals(207, place.namesTop)             // 24 under the date's descenders
     }
 
     @Test fun `without the date, the names start 24 under the figures`() {
-        assertEquals(HomeFit.ClockPlace(50, 0, 142, 118), place(showDate = false))
+        assertEquals(HomeFit.ClockPlace(47, 0, 163, 139), place(showDate = false))
     }
 
     @Test fun `without the time, the date's capitals start where the time would`() {
-        assertEquals(HomeFit.ClockPlace(64, 0, 115, 87), place(showTime = false))
+        assertEquals(HomeFit.ClockPlace(69, 0, 120, 92), place(showTime = false))
     }
 
     @Test fun `without either, the names may start right under the status bar's gap`() {
-        assertEquals(HomeFit.ClockPlace(72, 0, 72, null), place(showTime = false, showDate = false))
+        assertEquals(HomeFit.ClockPlace(77, 0, 77, null), place(showTime = false, showDate = false))
     }
 
     // The drawer's search box, on the home screen's first line. A 34 dp name has its baseline

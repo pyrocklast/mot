@@ -18,10 +18,12 @@ import kotlin.math.roundToInt
  * tells settings and the drawer how many apps fit, without the home screen.
  *
  * Everything is in dp, so the home screen follows the screen rather than Android's text size:
- * - The time and date have one size for a 360 dp wide screen, and grow with wider ones. They're
- *   spaced by what you see, the letters and figures themselves, not the room the font keeps
- *   around them: the figures' tops 32 dp under the status bar, the date's capitals 16 dp under
- *   the time, and the names 24 dp under the date's descenders.
+ * - The time is where Android's lock screen has its own, at its size, so that unlocking leaves
+ *   it where it was: its figures 62 dp tall, their tops 53 dp under the status bar, and the
+ *   date's line 40 dp under the time's. The date has one size for a 360 dp wide screen, and
+ *   grows with wider ones. They're placed by what you see, the letters and figures themselves,
+ *   not the room the font keeps around them, and the names start 24 dp under the date's
+ *   descenders.
  * - The drawer's search box sits on the time's baseline, so that opening the drawer puts
  *   "Search" on the line the time was on, whatever size names are.
  * - App names have your size, 24 to 48 dp.
@@ -30,20 +32,26 @@ import kotlin.math.roundToInt
  */
 object HomeFit {
 
-    /** The time and date at [REFERENCE_WIDTH_DP]; wider screens get them up to [MAX_GROWTH] times bigger. */
-    private const val TIME_DP = 64f
+    // Where the lock screen has its time and date, measured on a phone with Android's own lock
+    // screen (a Fairphone 4 on Android 15). Its font isn't one apps can use, so the time matches
+    // it by the height of its figures and their line, not by the font's size.
+
+    /** The time's figures, as tall as the lock screen's, on any screen. */
+    private const val TIME_FIGURES_DP = 62f
+
+    /** From the status bar to the top of the figures (or of the date's capitals, without the time). */
+    private const val CLOCK_TOP_DP = 53
+
+    /** From the time's baseline to the date's. */
+    private const val DATE_LINE_DP = 40
+
+    /** The date at [REFERENCE_WIDTH_DP]; wider screens get it up to [MAX_GROWTH] times bigger. */
     private const val DATE_DP = 21f
     private const val REFERENCE_WIDTH_DP = 360f
     private const val MAX_GROWTH = 1.25f
 
-    /** From the status bar to the top of the figures (or of the date's capitals, without the time). */
-    private const val CLOCK_TOP_DP = 32
-
-    /**
-     * From the time's baseline to the top of the date's capitals, and from the time to AM/PM.
-     * It grows with the time and date.
-     */
-    private const val CLOCK_GAP_DP = 16f
+    /** From the time to AM/PM. It grows with the date, whose size AM/PM has. */
+    private const val MARKER_GAP_DP = 16f
 
     /** From the bottom of the date's descenders (or of the figures, without the date) to where names may start. */
     private const val UNDER_CLOCK_DP = 24
@@ -76,7 +84,7 @@ object HomeFit {
         val nameSize: Float,
         /** From the top of the screen to the top of the time's view (or the date's, without the time). */
         val clockTop: Int,
-        /** Above the date's view, to bring its capitals [CLOCK_GAP_DP] under the time; usually negative. */
+        /** Above the date's view, to bring its line [DATE_LINE_DP] under the time's; usually negative. */
         val dateMargin: Int,
         /** Between the time and AM/PM. */
         val markerGap: Int,
@@ -113,15 +121,16 @@ object HomeFit {
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).roundToInt()
         val growth = growth(context.resources.configuration.smallestScreenWidthDp)
-        val timeSize = TIME_DP * growth * density
-        val dateSize = DATE_DP * growth * density
-        val nameSize = nameSizeDp * density
-
         val time = metrics(context, R.style.Mot_Text_Clock)
         val date = metrics(context, R.style.Mot_Text_Date)
         val name = metrics(context, R.style.Mot_Text_AppName)
 
-        val gap = (CLOCK_GAP_DP * growth * density).roundToInt()
+        // Whatever size puts the figures at the lock screen's height in Android's font
+        val timeSize = TIME_FIGURES_DP * density / time.figures
+        val dateSize = DATE_DP * growth * density
+        val nameSize = nameSizeDp * density
+
+        val markerGap = (MARKER_GAP_DP * growth * density).roundToInt()
         val inkTop = topInset + px(CLOCK_TOP_DP)
         val clock = placeClock(
             inkTop = inkTop,
@@ -135,7 +144,7 @@ object HomeFit {
             dateBaseline = ceil(date.top * dateSize).toInt(),
             capitals = (date.cap * dateSize).roundToInt(),
             descenders = (date.descenders * dateSize).roundToInt(),
-            gap = gap,
+            dateLine = px(DATE_LINE_DP),
             underClock = px(UNDER_CLOCK_DP),
         )
         val bottom = bottomInset + px(ABOVE_NAVIGATION_DP)
@@ -152,7 +161,7 @@ object HomeFit {
             inkTop = inkTop,
             columnGap = px(COLUMN_GAP_DP),
             safety = px(SAFETY_DP),
-            markerGap = gap,
+            markerGap = markerGap,
             colonLift = time.colonLift * timeSize,
             namesTop = clock.namesTop,
             searchTop = searchTop(
@@ -200,22 +209,23 @@ object HomeFit {
      * [inkTop] is where the first thing you see starts. The time's view has its baseline
      * [timeBaseline] below its top and ends [timeBottom] below the baseline; its figures are
      * [figures] tall. The date's view has its baseline [dateBaseline] below its top, capitals
-     * [capitals] tall and descenders [descenders] deep.
+     * [capitals] tall and descenders [descenders] deep, and its line is [dateLine] under the
+     * time's.
      */
     internal fun placeClock(
         inkTop: Int, showTime: Boolean, showDate: Boolean,
         timeBaseline: Int, timeBottom: Int, figures: Int,
         dateBaseline: Int, capitals: Int, descenders: Int,
-        gap: Int, underClock: Int,
+        dateLine: Int, underClock: Int,
     ): ClockPlace = when {
         showTime -> {
             val top = inkTop - (timeBaseline - figures)
             val baseline = top + timeBaseline
             if (showDate) {
                 // From the bottom of the time's view to the date's view, so that the date's
-                // capitals start [gap] under the time's baseline
-                val dateMargin = gap + capitals - timeBottom - dateBaseline
-                ClockPlace(top, dateMargin, baseline + gap + capitals + descenders + underClock, baseline)
+                // baseline is [dateLine] under the time's
+                val dateMargin = dateLine - timeBottom - dateBaseline
+                ClockPlace(top, dateMargin, baseline + dateLine + descenders + underClock, baseline)
             } else {
                 ClockPlace(top, 0, baseline + underClock, baseline)
             }
