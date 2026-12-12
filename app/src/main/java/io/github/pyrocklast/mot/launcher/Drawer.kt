@@ -31,6 +31,7 @@ import io.github.pyrocklast.mot.databinding.ActivityLauncherBinding
 import io.github.pyrocklast.mot.util.Apps
 import io.github.pyrocklast.mot.util.HomeFit
 import io.github.pyrocklast.mot.util.Search
+import io.github.pyrocklast.mot.util.alignInk
 
 /**
  * The app drawer, a panel over the home screen. It lists your apps for opening, or, when
@@ -169,7 +170,9 @@ class Drawer(
             true
         }
 
-        // Room for the navigation bar, or the keyboard when it's open
+        // Room for the navigation bar, or the keyboard when it's open. On its side, a phone's
+        // cutout and navigation bar are beside the list, and the drawer keeps clear of them as
+        // the home screen does, so the search box still starts where the time does
         ViewCompat.setOnApplyWindowInsetsListener(binding.drawer) { view, insets ->
             val bottom = maxOf(
                 insets.getInsets(WindowInsetsCompat.Type.ime()).bottom,
@@ -178,7 +181,10 @@ class Drawer(
             val top = insets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
             ).top
-            view.updatePadding(top = top, bottom = bottom)
+            val sides = insets.getInsets(
+                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(left = sides.left, top = top, right = sides.right, bottom = bottom)
             placeHeader(top)
             insets
         }
@@ -502,7 +508,9 @@ class Drawer(
         if (show) showKeyboardIfWanted()
     }
 
-    // The search's hint says what the list is for
+    // The search's hint says what the list is for. Its first letter starts where the time's first
+    // figure does, so opening the drawer puts it in the time's place; what you type keeps that
+    // place rather than shifting a little with each first letter.
     private fun setSearchHint() {
         search.hint = activity.getString(
             when {
@@ -511,6 +519,7 @@ class Drawer(
                 else -> R.string.search_hint
             }
         )
+        search.alignInk(search.hint)
     }
 
     // Keyboard

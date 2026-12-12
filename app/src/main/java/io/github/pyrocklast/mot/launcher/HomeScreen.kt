@@ -35,6 +35,7 @@ import io.github.pyrocklast.mot.util.HomeFit
 import io.github.pyrocklast.mot.util.KeyAction
 import io.github.pyrocklast.mot.util.Keys
 import io.github.pyrocklast.mot.util.TimeText
+import io.github.pyrocklast.mot.util.alignInk
 import kotlin.math.abs
 
 /**
@@ -301,29 +302,16 @@ class HomeScreen(
             val time = TimeText.time(context, fit.colonLift, fit.dateSize, fit.markerGap)
             if (binding.clock.text.toString() != time.toString()) {
                 binding.clock.text = time
-                alignInk(binding.clock)
+                binding.clock.alignInk()
             }
         }
         if (prefs.showDate) {
             val date = DateText.date(context)
             if (binding.date.text.toString() != date) {
                 binding.date.text = date
-                alignInk(binding.date)
+                binding.date.alignInk()
             }
         }
-    }
-
-    // Puts the first letter or figure itself on the margin, rather than the room the font keeps
-    // before it, which at the time's size is a few dp, and different for each figure
-    private fun alignInk(view: TextView) {
-        val text = view.text
-        if (text.isEmpty() || view.layoutDirection != View.LAYOUT_DIRECTION_LTR) {
-            view.translationX = 0f
-            return
-        }
-        val first = android.graphics.Rect()
-        view.paint.getTextBounds(text, 0, 1, first)
-        view.translationX = -first.left.toFloat()
     }
 
     // Keeps the time and date current while the home screen shows, e.g. past midnight, and
