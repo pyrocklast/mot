@@ -122,17 +122,13 @@ class HomeScreen(
             openSettings()
             true
         }
-        // The first render can come before layout: draw again once the screen's real size is
-        // known, or when it changes, but not when only the padding does
-        binding.homeApps.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) render()
-        }
-        // Turning the phone over resizes the window rather than restarting the launcher, and a
-        // screen on its side holds its names differently, so it is laid out again when its shape
-        // changes — and only then, since placing the names asks for a layout of its own
-        binding.homeApps.addOnLayoutChangeListener { view, left, top, right, bottom, _, _, _, _ ->
+        // The first render can come before layout, and turning the phone over resizes the window
+        // rather than restarting the launcher: draw again when the names' room comes out a size
+        // other than the one last drawn for — and only then, since placing them asks for a
+        // layout of its own
+        binding.homeApps.addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
             val size = (right - left) to (bottom - top)
-            if (size != renderedFor && size.first > 0 && size.second > 0) view.post { render() }
+            if (size != renderedFor && size.first > 0 && size.second > 0) render()
         }
         binding.setDefault.setOnClickListener { requestHomeRole() }
         binding.setDefault.defaultFocusHighlightEnabled = false
@@ -159,10 +155,11 @@ class HomeScreen(
         this.fit = fit
         // Room for one more app is a question about the screen, not about which way round it is:
         // a phone on its side holds fewer names in a column and says "All apps" instead, rather
-        // than turning a home screen you filled upright into one you may no longer add to
-        capacity = HomeFit.layout(
-            context, prefs, maxOf(displayHeight, displayWidth()), topInset, bottomInset,
-        ).capacity
+        // than turning a home screen you filled upright into one you may no longer add to.
+        // Upright, that's the layout just made.
+        val tallest = maxOf(displayHeight, displayWidth())
+        capacity = if (tallest == displayHeight) fit.capacity
+        else HomeFit.layout(context, prefs, tallest, topInset, bottomInset).capacity
 
         // The time and date, sized for the screen, the date's capitals tucked in under the time.
         // With the status bar hidden, they move up into its space.

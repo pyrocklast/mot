@@ -103,8 +103,16 @@ class AppRepository private constructor(private val context: Context) {
         override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) =
             reload(CHANGE_DELAY_MS)
 
-        override fun onShortcutsChanged(packageName: String, shortcuts: MutableList<ShortcutInfo>, user: UserHandle) =
-            reload(CHANGE_DELAY_MS)
+        // Messaging apps change their own shortcuts with every conversation, many times a day.
+        // Only pinned ones are in the list, so only a change to those loads it again.
+        override fun onShortcutsChanged(packageName: String, shortcuts: MutableList<ShortcutInfo>, user: UserHandle) {
+            val pinned = shortcuts.filter { it.isPinned }.mapNotNullTo(HashSet()) { shortcut ->
+                labelOf(shortcut)?.let { shortcut.id to it }
+            }
+            val listed = found.filter { it.user == user && it.target.packageName == packageName }
+                .mapNotNullTo(HashSet()) { app -> app.target.shortcutId?.let { it to app.ownLabel } }
+            if (pinned != listed) reload(CHANGE_DELAY_MS)
+        }
 
         // Android 16: Private Space's "hide when locked" was turned on or off
         override fun onUserConfigChanged(launcherUserInfo: LauncherUserInfo) = reload()
@@ -185,8 +193,7 @@ class AppRepository private constructor(private val context: Context) {
                 if (canReadShortcuts) {
                     val query = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
                     launcherApps.getShortcuts(query, user)?.forEach { shortcut ->
-                        val label = (shortcut.shortLabel ?: shortcut.longLabel)?.toString().orEmpty()
-                        if (label.isEmpty()) return@forEach
+                        val label = labelOf(shortcut) ?: return@forEach
                         result += Found(
                             target = AppTarget(shortcut.`package`, null, shortcut.id, serial),
                             ownLabel = label,
@@ -202,6 +209,10 @@ class AppRepository private constructor(private val context: Context) {
         }
         return result to space
     }
+
+    /** A shortcut's name as the drawer shows it, or null for one without a name, which isn't listed. */
+    private fun labelOf(shortcut: ShortcutInfo): String? =
+        (shortcut.shortLabel ?: shortcut.longLabel)?.toString()?.takeIf { it.isNotEmpty() }
 
     /**
      * Whether you've asked Android to hide Private Space while it's locked (Android 16 and up).

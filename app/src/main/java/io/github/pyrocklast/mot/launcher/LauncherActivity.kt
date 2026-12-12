@@ -19,6 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.pyrocklast.mot.R
+import io.github.pyrocklast.mot.data.AppEntry
 import io.github.pyrocklast.mot.data.AppRepository
 import io.github.pyrocklast.mot.data.Prefs
 import io.github.pyrocklast.mot.databinding.ActivityLauncherBinding
@@ -147,23 +148,38 @@ class LauncherActivity : ComponentActivity() {
 
         if (lookWasReset) Apps.toast(this, R.string.look_reset)
 
+        // Both lists hand over their latest value again each time the launcher comes back, which
+        // onResume draws anyway, so the screen is only drawn again for a real change
+        shownApps = repo.apps.value
+        shownSpace = repo.privateSpace.value
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     repo.apps.collect {
-                        home.render()
-                        drawer.update()
+                        if (it == shownApps) return@collect
+                        shownApps = it
+                        redraw()
                     }
                 }
                 // Locking Private Space, or hiding it, can change the home screen as well
                 launch {
                     repo.privateSpace.collect {
-                        home.render()
-                        drawer.update()
+                        if (it == shownSpace) return@collect
+                        shownSpace = it
+                        redraw()
                     }
                 }
             }
         }
+    }
+
+    /** The apps and Private Space as last drawn. */
+    private var shownApps: List<AppEntry>? = null
+    private var shownSpace: AppRepository.PrivateSpace? = null
+
+    private fun redraw() {
+        home.render()
+        drawer.update()
     }
 
     /**
