@@ -3,7 +3,7 @@
      text; themes.xml has the colours, fonts and weights). -->
 <resources>
     <attr name="launcherTextColor" format="color" />
-    <!-- The time and date: the colour Android's lock screen gives its clock -->
+    <!-- The time: the colour Android's lock screen gives its clock -->
     <attr name="launcherClockColor" format="color" />
     <attr name="launcherHintColor" format="color" />
     <attr name="launcherShadowColor" format="color" />
