@@ -15,7 +15,7 @@ It's for Android 15 and up, in English and French.
 - Search ignores accents and case, puts the best matches first, and can optionally open the only match after two letters (off by default).
 - Long press an app to rename it, hide it or uninstall it. Work apps get a small dot, and Private Space has its own list.
 - One font, Android's own. The time sits where your lock screen's does, at its size, so unlocking leaves it in place; the date grows with your screen, and app names have their own size, from 24 to 48 dp, whatever Android's text size. Show or hide the time and the date.
-- The text colour matches your wallpaper. Settings follow your phone's theme.
+- The text colour matches your wallpaper, and the time and date take the colour your lock screen gives its clock. Settings follow your phone's theme.
 
 ## Install
 

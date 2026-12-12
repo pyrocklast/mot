@@ -23,23 +23,29 @@
         <item name="android:forceDarkAllowed">false</item>
 
         <item name="launcherTextColor">@android:color/system_neutral1_50</item>
+        <item name="launcherClockColor">@android:color/system_accent1_100</item>
         <item name="launcherHintColor">#99FFFFFF</item>
         <item name="launcherShadowColor">#80000000</item>
         <item name="launcherVeilColor">#40000000</item>
     </style>
 
     <!-- Light text, for dark wallpapers: not white but the lightest of the colours Android takes
-         from your wallpaper, so the words belong to the picture behind them -->
+         from your wallpaper, so the words belong to the picture behind them. The time and date
+         are more strongly tinted, as Android's lock screen tints its clock on a dark wallpaper
+         (system_accent1_100), so unlocking leaves them looking as they were -->
     <style name="ThemeOverlay.Mot.LightText" parent="">
         <item name="launcherTextColor">@android:color/system_neutral1_50</item>
+        <item name="launcherClockColor">@android:color/system_accent1_100</item>
         <item name="launcherHintColor">#99FFFFFF</item>
         <item name="launcherShadowColor">#80000000</item>
         <item name="launcherVeilColor">#40000000</item>
     </style>
 
-    <!-- Dark text, for light wallpapers: the darkest of your wallpaper's colours -->
+    <!-- Dark text, for light wallpapers: the darkest of your wallpaper's colours. The time and
+         date take the lock screen's clock colour on a light wallpaper (system_accent2_600) -->
     <style name="ThemeOverlay.Mot.DarkText" parent="">
         <item name="launcherTextColor">@android:color/system_neutral1_900</item>
+        <item name="launcherClockColor">@android:color/system_accent2_600</item>
         <item name="launcherHintColor">#99000000</item>
         <item name="launcherShadowColor">#80FFFFFF</item>
         <item name="launcherVeilColor">#40FFFFFF</item>
@@ -80,6 +86,7 @@
 
     <!-- Proportional figures, a touch closer together: tabular ones leave "11" gapped -->
     <style name="Mot.Text.Clock">
+        <item name="android:textColor">@color/launcher_clock</item>
         <item name="android:textSize">@dimen/clock_size</item>
         <item name="android:textFontWeight">400</item>
         <item name="android:fontFeatureSettings">pnum</item>
@@ -88,6 +95,7 @@
     </style>
 
     <style name="Mot.Text.Date">
+        <item name="android:textColor">@color/launcher_clock</item>
         <item name="android:textSize">@dimen/date_size</item>
         <item name="android:textFontWeight">400</item>
         <item name="android:maxLines">1</item>

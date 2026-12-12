@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher's own look, set by the text colour setting (themes.xml). Fonts and weights are
-     set from code (util/Look.kt). -->
+<!-- The launcher's own look, set by the text colour setting (util/Look.kt picks light or dark
+     text; themes.xml has the colours, fonts and weights). -->
 <resources>
     <attr name="launcherTextColor" format="color" />
+    <!-- The time and date: the colour Android's lock screen gives its clock -->
+    <attr name="launcherClockColor" format="color" />
     <attr name="launcherHintColor" format="color" />
     <attr name="launcherShadowColor" format="color" />
     <!-- The drawer's veil over the wallpaper -->

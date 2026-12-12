@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The time and date, which dim slightly while pressed, like the rest of the launcher's text -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.6" android:color="?attr/launcherClockColor" android:state_pressed="true" />
+    <item android:color="?attr/launcherClockColor" />
+</selector>

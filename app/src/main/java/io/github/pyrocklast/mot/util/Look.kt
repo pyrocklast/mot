@@ -8,9 +8,9 @@ import android.content.res.Configuration
 import io.github.pyrocklast.mot.data.Prefs
 
 /**
- * The launcher's text colour: light or dark, as you set it or as the wallpaper suits. The font is
- * fixed (themes.xml): Android's own sans serif, light for the time and app names, regular for the
- * date, at sizes that follow Android's font size.
+ * The launcher's text colour: light or dark, as you set it or as the wallpaper suits. The time
+ * and date take the lock screen's clock colour for whichever it is (themes.xml). The font is
+ * fixed: Android's own sans serif, regular for the time and date, light for app names.
  */
 object Look {
 
