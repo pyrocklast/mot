@@ -228,9 +228,32 @@ class LauncherActivity : ComponentActivity() {
         binding.root.doOnPreDraw { view ->
             view.viewTreeObserver.registerFrameCommitCallback { prefs.crashesSurvived() }
         }
+        binding.root.postDelayed(restartIfStuck, STUCK_CHECK_MS)
+    }
+
+    /**
+     * Only a new window draws again once Android has stopped drawing this one ([LauncherRoot]),
+     * and [recreate] would keep the one there is. So the launcher starts afresh in its place, as
+     * the Home app if that's how it was started. The new window knows the screen is on, so this
+     * can't go round in circles.
+     */
+    private val restartIfStuck = Runnable {
+        if (!binding.root.isStuck) return@Runnable
+        val asHome = intent.hasCategory(Intent.CATEGORY_HOME)
+        startActivity(
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(if (asHome) Intent.CATEGORY_HOME else Intent.CATEGORY_LAUNCHER)
+                // Not by its class: Android only takes this for the Home app when it isn't named
+                .setPackage(packageName)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                        Intent.FLAG_ACTIVITY_NO_ANIMATION
+                )
+        )
     }
 
     override fun onPause() {
+        binding.root.removeCallbacks(restartIfStuck)
         home.stopTicking()
         super.onPause()
     }
@@ -277,5 +300,10 @@ class LauncherActivity : ComponentActivity() {
             isAppearanceLightStatusBars = !light
             isAppearanceLightNavigationBars = !light
         }
+    }
+
+    private companion object {
+        /** How long after coming back the news that the screen is on has to arrive by itself. */
+        const val STUCK_CHECK_MS = 500L
     }
 }

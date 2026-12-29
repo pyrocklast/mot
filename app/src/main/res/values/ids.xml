@@ -3,4 +3,6 @@
     <!-- TalkBack actions on home apps, which can't be dragged with TalkBack on -->
     <item name="action_move_up" type="id" />
     <item name="action_move_down" type="id" />
+    <!-- What the launcher's window was last told about the screen (LauncherRoot) -->
+    <item name="told_screen_is_off" type="id" />
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The launcher: the home screen, with the app drawer as a panel over it. The home apps' names
      are added to homeApps from code. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<io.github.pyrocklast.mot.launcher.LauncherRoot xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -157,4 +157,4 @@
         </LinearLayout>
     </FrameLayout>
 
-</FrameLayout>
+</io.github.pyrocklast.mot.launcher.LauncherRoot>

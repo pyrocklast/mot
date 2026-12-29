@@ -86,6 +86,11 @@ android {
         includeInBundle = false
     }
 
+    // Tests can open the launcher's own screens, with its layouts and manifest
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     lint {
         abortOnError = true
         checkDependencies = false

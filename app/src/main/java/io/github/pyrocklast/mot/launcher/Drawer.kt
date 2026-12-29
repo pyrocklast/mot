@@ -274,11 +274,10 @@ class Drawer(
     /**
      * What the drawer and the home screen actually look like, from whether the drawer is open.
      *
-     * The fades are decoration. One that doesn't finish — cancelled by the next gesture, or by
-     * the window changing under it — used to leave the drawer open at no opacity: working, since
-     * a see-through view still takes taps, but never drawn, so the home screen appeared stuck
-     * with the keyboard over it. So the state is set outright a moment after each fade, and
-     * again whenever the launcher comes back to the front.
+     * The fades are decoration: one can be cut short by the next gesture, or by the window
+     * changing under it. So the state is set outright a moment after each, and again whenever
+     * the launcher comes back to the front. A drawer that works but can't be seen even so is
+     * the window not being drawn at all, which is [LauncherRoot]'s to notice.
      */
     fun settle() {
         binding.drawer.removeCallbacks(settleRunnable)
