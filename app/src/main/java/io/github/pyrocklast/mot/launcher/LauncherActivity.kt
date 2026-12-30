@@ -146,6 +146,8 @@ class LauncherActivity : ComponentActivity() {
             override fun handleOnBackPressed() = drawer.back()
         })
 
+        RecentsButton(this, ::hasNavigationButtons)
+
         if (lookWasReset) Apps.toast(this, R.string.look_reset)
 
         // Both lists hand over their latest value again each time the launcher comes back, which
@@ -279,6 +281,13 @@ class LauncherActivity : ComponentActivity() {
         menu.dismiss()
         home.cancelDrag()
         drawer.close()
+    }
+
+    /** Buttons keep their part of the screen's taps to themselves; the gesture bar lets them through. */
+    private fun hasNavigationButtons(): Boolean {
+        val taken = ViewCompat.getRootWindowInsets(binding.root)
+            ?.getInsets(WindowInsetsCompat.Type.tappableElement()) ?: return false
+        return taken.bottom > 0 || taken.left > 0 || taken.right > 0
     }
 
     private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))

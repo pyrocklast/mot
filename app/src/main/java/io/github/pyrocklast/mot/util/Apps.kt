@@ -102,6 +102,15 @@ object Apps {
         }.onFailure { toast(context, R.string.cant_open) }
     }
 
+    /** The same screen for an app without one of its own to open, such as the phone's launcher. */
+    fun openAppInfo(context: Context, packageName: String) {
+        val intent = Intent(
+            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)
+        )
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { toast(context, R.string.cant_open) }
+    }
+
     /**
      * Asks Android to uninstall an app. Apps in another profile are uninstalled from their App
      * info screen, since Android only lets mot launcher ask for its own profile.

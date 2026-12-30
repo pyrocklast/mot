@@ -59,6 +59,11 @@
     <string name="first_hide">App hidden. Find it in Settings &gt; %1$s &gt; %2$s.</string>
     <!-- Shown once, after mot launcher crashed repeatedly and put its look back to the defaults -->
     <string name="look_reset">mot launcher kept stopping, so its look is back to the defaults. Your apps are as they were.</string>
+    <!-- Android's recent apps button had stopped working: once mot launcher has freed it, and, if
+         that didn't help, over the App info screen with the button to press. "Force stop" is
+         what Android calls that button. -->
+    <string name="recents_freed">The recent apps button was stuck. Try it again.</string>
+    <string name="recents_stuck">The recent apps button is still stuck. Tap Force stop here to free it.</string>
     <string name="app_not_found">App not found</string>
     <string name="cant_open_notifications">Couldn\'t open notifications</string>
     <string name="cant_open">Couldn\'t open it</string>
