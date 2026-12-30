@@ -44,10 +44,10 @@ class RecentsButtonTest {
 
     private fun press() = announce("recentapps")
 
-    /** The packages whose home screens were opened, in order. */
+    /** The packages whose home screens were opened, in order: Robolectric hands back the latest first. */
     private fun homesOpened() = generateSequence { shadowOf(app).nextStartedActivity }
         .onEach { assertEquals(setOf(Intent.CATEGORY_HOME), it.categories) }
-        .map { it.`package` }.toList()
+        .map { it.`package` }.toList().reversed()
 
     /** Android's home screen covers the launcher, which then comes back. */
     private fun beFreed() {
