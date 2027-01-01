@@ -8,11 +8,11 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.PopupMenu
-import android.widget.Toast
 import androidx.annotation.StringRes
 import io.github.pyrocklast.mot.R
 import io.github.pyrocklast.mot.data.AppEntry
 import io.github.pyrocklast.mot.data.AppRepository
+import io.github.pyrocklast.mot.data.AppTarget
 import io.github.pyrocklast.mot.data.Prefs
 import io.github.pyrocklast.mot.databinding.DialogRenameBinding
 import io.github.pyrocklast.mot.util.Apps
@@ -27,6 +27,7 @@ class AppMenu(
     private val activity: Activity,
     private val prefs: Prefs,
     private val repo: AppRepository,
+    private val undo: Undo,
 ) {
     /** An item shown above the usual ones, like the home screen's "Change app" or the drawer's "Add to home screen". */
     class Extra(@StringRes val title: Int, val onClick: () -> Unit)
@@ -35,15 +36,16 @@ class AppMenu(
     private var dialog: AlertDialog? = null
 
     /**
-     * Shows the menu next to [anchor]. [onHidden] runs after the app is hidden from the drawer;
-     * [canHide] is false where hiding makes no sense (on the home screen, or for an app already hidden).
+     * Shows the menu next to [anchor]. [onHide] runs after the app is hidden from the drawer, and
+     * again if that's undone; [canHide] is false where hiding makes no sense (on the home screen,
+     * or for an app already hidden).
      */
     fun show(
         anchor: View,
         entry: AppEntry,
         extras: List<Extra> = emptyList(),
         canHide: Boolean = true,
-        onHidden: () -> Unit = {},
+        onHide: () -> Unit = {},
     ) {
         dismiss()
         val shortcut = entry.target.isShortcut
@@ -59,7 +61,7 @@ class AppMenu(
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 RENAME -> rename(entry)
-                HIDE -> hide(entry, onHidden)
+                HIDE -> hide(entry, onHide)
                 INFO -> Apps.openAppInfo(activity, entry.target)
                 REMOVE -> if (shortcut) Apps.unpin(activity, entry.target) else Apps.uninstall(activity, entry.target)
                 else -> extras.getOrNull(item.itemId - EXTRA)?.onClick?.invoke()
@@ -109,17 +111,32 @@ class AppMenu(
         dialog = renameDialog
     }
 
-    private fun hide(entry: AppEntry, onHidden: () -> Unit) {
+    /** Hides an app from the drawer, and offers to undo it. [redraw] runs after either. */
+    fun hide(entry: AppEntry, redraw: () -> Unit) {
         prefs.hiddenApps = prefs.hiddenApps + entry.appKey
-        if (!prefs.hiddenBefore) {
-            prefs.hiddenBefore = true
-            Toast.makeText(
-                activity,
-                activity.getString(R.string.first_hide, activity.getString(R.string.app_drawer), activity.getString(R.string.hidden_apps)),
-                Toast.LENGTH_LONG,
-            ).show()
+        redraw()
+        // The first time, it also says where hidden apps are
+        val text = if (prefs.hiddenBefore) activity.getString(R.string.app_hidden, entry.label)
+        else activity.getString(R.string.first_hide, activity.getString(R.string.app_drawer), activity.getString(R.string.hidden_apps))
+        prefs.hiddenBefore = true
+        undo.offer(text) {
+            prefs.hiddenApps = prefs.hiddenApps - entry.appKey
+            redraw()
         }
-        onHidden()
+    }
+
+    /** Takes an app off the home screen, and offers to put it back where it was. [redraw] runs after either. */
+    fun removeFromHome(target: AppTarget, redraw: () -> Unit) {
+        val place = prefs.removeHomeApp(target)
+        redraw()
+        // An app that's gone, or in a locked Private Space, has no name to give
+        val name = repo.nameFor(target)
+        val text = if (name != null) activity.getString(R.string.app_removed_from_home, name)
+        else activity.getString(R.string.removed_from_home)
+        undo.offer(text) {
+            prefs.addHomeApp(target, place)
+            redraw()
+        }
     }
 
     private companion object {

@@ -1,5 +1,6 @@
 package io.github.pyrocklast.mot.launcher
 
+import android.annotation.SuppressLint
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Intent
@@ -11,6 +12,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -43,6 +46,7 @@ class LauncherActivity : ComponentActivity() {
     private lateinit var home: HomeScreen
     private lateinit var drawer: Drawer
     private lateinit var menu: AppMenu
+    private lateinit var undo: Undo
 
     /** The look this screen was drawn with; when settings change it, the screen is redrawn. */
     private var look = ""
@@ -107,9 +111,10 @@ class LauncherActivity : ComponentActivity() {
         setContentView(binding.root)
         repo = AppRepository.get(this)
 
-        menu = AppMenu(this, prefs, repo)
+        undo = Undo(binding)
+        menu = AppMenu(this, prefs, repo, undo)
         drawer = Drawer(
-            this, binding, prefs, repo, menu,
+            this, binding, prefs, repo, menu, undo,
             redrawHome = { home.render() },
             homeCapacity = { home.capacity },
             openSettings = ::openSettings,
@@ -125,6 +130,7 @@ class LauncherActivity : ComponentActivity() {
             openSettings = ::openSettings,
             requestHomeRole = ::requestHomeRole,
         )
+        binding.undo.setOnTouchListener(::onUndoTouch)
 
         // The home screen draws edge to edge, and keeps the clock and the names clear of the bars
         ViewCompat.setOnApplyWindowInsetsListener(binding.home) { _, insets ->
@@ -168,6 +174,8 @@ class LauncherActivity : ComponentActivity() {
                     repo.privateSpace.collect {
                         if (it == shownSpace) return@collect
                         shownSpace = it
+                        // It could be naming an app that's now locked away
+                        undo.dismiss()
                         redraw()
                     }
                 }
@@ -182,6 +190,17 @@ class LauncherActivity : ComponentActivity() {
     private fun redraw() {
         home.render()
         drawer.update()
+    }
+
+    // The undo line lies over both: a swipe that starts on it does what it would beside it
+    @SuppressLint("ClickableViewAccessibility")
+    private fun onUndoTouch(view: View, event: MotionEvent): Boolean =
+        if (drawer.isOpen) drawer.onTouch(view, event) else home.onTouch(view, event)
+
+    /** Touching anything but the undo line is doing something else, so it goes. */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && !undo.isAt(event.x, event.y)) undo.dismiss()
+        return super.dispatchTouchEvent(event)
     }
 
     /**
@@ -271,6 +290,7 @@ class LauncherActivity : ComponentActivity() {
             drawer.close(animate = false)
             menu.dismiss()
         }
+        undo.dismiss()
         home.cancelDrag()
         super.onStop()
     }
@@ -279,6 +299,7 @@ class LauncherActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         menu.dismiss()
+        undo.dismiss()
         home.cancelDrag()
         drawer.close()
     }

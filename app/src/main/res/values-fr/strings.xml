@@ -40,13 +40,16 @@
     <string name="remove_from_home">Retirer de l\'écran d\'accueil</string>
     <string name="add_to_home_screen">Ajouter à l\'écran d\'accueil</string>
     <string name="added_to_home">Ajouté à l\'écran d\'accueil</string>
+    <string name="app_removed_from_home">%1$s n\'est plus sur l\'écran d\'accueil</string>
     <string name="removed_from_home">Retiré de l\'écran d\'accueil</string>
+    <string name="undo">Annuler</string>
     <string name="rename">Renommer</string>
     <string name="original_name">Nom d\'origine</string>
     <string name="hide">Masquer</string>
     <string name="app_info">Infos sur l\'application</string>
     <string name="uninstall">Désinstaller</string>
     <string name="remove">Retirer</string>
+    <string name="app_hidden">%1$s n\'est plus dans le tiroir</string>
     <string name="first_hide">Application masquée. Retrouvez-la dans Paramètres &gt; %1$s &gt; %2$s.</string>
     <string name="look_reset">Le lanceur mot s\'arrêtait sans cesse : son apparence est revenue aux réglages par défaut. Vos applications n\'ont pas changé.</string>
     <string name="app_not_found">Application introuvable</string>

@@ -29,11 +29,12 @@ class Prefs(context: Context) {
             else putString("home_apps", apps.joinToString(LIST_SEPARATOR) { it.encode() })
         }
 
-    /** Puts an app at the end of the home screen. False when it's already there. */
-    fun addHomeApp(target: AppTarget): Boolean {
-        val apps = homeApps
+    /** Puts an app on the home screen, at the end unless told where. False when it's already there. */
+    fun addHomeApp(target: AppTarget, at: Int = Int.MAX_VALUE): Boolean {
+        val apps = homeApps.toMutableList()
         if (target in apps) return false
-        homeApps = apps + target
+        apps.add(at.coerceIn(0, apps.size), target)
+        homeApps = apps
         return true
     }
 
@@ -57,8 +58,11 @@ class Prefs(context: Context) {
         }
     }
 
-    fun removeHomeApp(target: AppTarget) {
-        homeApps = homeApps - target
+    /** Takes an app off the home screen. Returns the place it had, for [addHomeApp] to put it back. */
+    fun removeHomeApp(target: AppTarget): Int {
+        val apps = homeApps
+        homeApps = apps - target
+        return apps.indexOf(target)
     }
 
     /** Moves the home app at [from] to [to], the others making room. */

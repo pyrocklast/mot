@@ -85,6 +85,18 @@ class HomeAppsTest {
         assertEquals(listOf(music), prefs.homeApps)
     }
 
+    @Test fun `one put back takes its old place, or the end if there are fewer by then`() {
+        listOf(maps, mail, music).forEach { prefs.addHomeApp(it) }
+        val place = prefs.removeHomeApp(mail)
+        prefs.addHomeApp(mail, place)
+        assertEquals(listOf(maps, mail, music), prefs.homeApps)
+
+        val last = prefs.removeHomeApp(music)
+        prefs.removeHomeApp(maps)
+        prefs.addHomeApp(music, last)
+        assertEquals(listOf(mail, music), prefs.homeApps)
+    }
+
     @Test fun `shortcuts and other profiles are told apart`() {
         val shortcut = AppTarget("org.example.maps", null, "home", 0L)
         val work = AppTarget("org.example.maps", "Main", null, 10L)

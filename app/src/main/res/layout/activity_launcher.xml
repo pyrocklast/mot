@@ -157,4 +157,53 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- Undo: what was just removed or hidden, and the way back, over the home screen and the
+         drawer alike. As wide as a phone held upright, and no wider on its side or on a tablet
+         unless the words need it, so that Undo stays beside them. The text gives way before
+         the button does -->
+    <LinearLayout
+        android:id="@+id/undo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="12dp"
+        android:background="@drawable/undo"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:minWidth="400dp"
+        android:orientation="horizontal"
+        android:paddingVertical="2dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/undoText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:paddingVertical="8dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp"
+            android:textColor="?attr/launcherTextColor"
+            android:textSize="16sp"
+            tools:text="Maps removed from the home screen" />
+
+        <Button
+            android:id="@+id/undoButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/focus"
+            android:defaultFocusHighlightEnabled="false"
+            android:fontFamily="sans-serif-medium"
+            android:minWidth="@dimen/touch_target"
+            android:minHeight="@dimen/touch_target"
+            android:paddingHorizontal="16dp"
+            android:stateListAnimator="@null"
+            android:text="@string/undo"
+            android:textAllCaps="false"
+            android:textColor="@color/launcher_clock"
+            android:textSize="16sp" />
+    </LinearLayout>
+
 </io.github.pyrocklast.mot.launcher.LauncherRoot>

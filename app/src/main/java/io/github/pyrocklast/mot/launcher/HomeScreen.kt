@@ -345,7 +345,7 @@ class HomeScreen(
     // A long press on a home app can turn into moving it; until the finger lifts, that comes first
     @SuppressLint("ClickableViewAccessibility")
     @Suppress("UNUSED_PARAMETER")
-    private fun onTouch(view: View, event: MotionEvent): Boolean =
+    fun onTouch(view: View, event: MotionEvent): Boolean =
         reorder.onTouch(event) || gestures.onTouchEvent(event)
 
     /**
@@ -388,6 +388,8 @@ class HomeScreen(
     }
 
     private fun viewAt(event: MotionEvent): View? {
+        // A tap on the undo line isn't for the name under it
+        if (binding.undo.isVisible && binding.undo.contains(event.rawX, event.rawY)) return binding.undo
         overflowView?.let { if (it.isVisible && it.contains(event.rawX, event.rawY)) return it }
         appViews.forEach { if (it.isVisible && it.contains(event.rawX, event.rawY)) return it }
         if (binding.clock.isVisible && binding.clock.contains(event.rawX, event.rawY)) return binding.clock
@@ -397,7 +399,7 @@ class HomeScreen(
 
     private fun tap(view: View?) {
         when (view) {
-            null -> Unit
+            null, binding.undo -> Unit
             binding.clock -> openOrDefault(prefs.clockApp, DefaultApp.CLOCK, view)
             binding.date -> openOrDefault(prefs.calendarApp, DefaultApp.CALENDAR, view)
             overflowView -> openDrawer()
@@ -408,6 +410,7 @@ class HomeScreen(
     private fun longPress(view: View?) {
         when (view) {
             null -> openSettings()
+            binding.undo -> Unit
             binding.clock -> chooseApp(Slot.Clock)
             binding.date -> chooseApp(Slot.Calendar)
             overflowView -> openDrawer()
@@ -419,11 +422,7 @@ class HomeScreen(
     // locked away in Private Space, gets just those two, without showing its name.
     private fun homeAppMenu(view: View, index: Int) {
         val target = shown.getOrNull(index) ?: return
-        val remove = {
-            prefs.removeHomeApp(target)
-            render()
-            Apps.toast(context, R.string.removed_from_home)
-        }
+        val remove = { menu.removeFromHome(target, ::render) }
         val entry = repo.find(target)
         if (entry == null) {
             homeMenu?.dismiss()

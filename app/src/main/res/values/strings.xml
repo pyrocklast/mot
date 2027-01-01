@@ -47,14 +47,19 @@
     <!-- The drawer's long-press menu, and what it says once done -->
     <string name="add_to_home_screen">Add to home screen</string>
     <string name="added_to_home">Added to the home screen</string>
+    <!-- With "Undo" beside it. The second is for an app that's gone or locked away, so has no name to show -->
+    <string name="app_removed_from_home">%1$s removed from the home screen</string>
     <string name="removed_from_home">Removed from the home screen</string>
+    <string name="undo">Undo</string>
     <string name="rename">Rename</string>
     <string name="original_name">Original name</string>
     <string name="hide">Hide</string>
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
     <string name="remove">Remove</string>
-    <!-- %1$s and %2$s are the "App drawer" and "Hidden apps" settings -->
+    <!-- With "Undo" beside it. The first time, it says where to find hidden apps instead: %1$s
+         and %2$s are the "App drawer" and "Hidden apps" settings -->
+    <string name="app_hidden">%1$s hidden</string>
     <string name="first_hide">App hidden. Find it in Settings &gt; %1$s &gt; %2$s.</string>
     <!-- Shown once, after mot launcher crashed repeatedly and put its look back to the defaults -->
     <string name="look_reset">mot launcher kept stopping, so its look is back to the defaults. Your apps are as they were.</string>

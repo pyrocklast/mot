@@ -9,4 +9,6 @@
     <attr name="launcherShadowColor" format="color" />
     <!-- The drawer's veil over the wallpaper -->
     <attr name="launcherVeilColor" format="color" />
+    <!-- Behind the undo line, which can lie over names: solid, so its words stay readable -->
+    <attr name="launcherSurfaceColor" format="color" />
 </resources>

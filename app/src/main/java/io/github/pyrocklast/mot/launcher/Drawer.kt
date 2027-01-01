@@ -40,6 +40,7 @@ class Drawer(
     private val prefs: Prefs,
     private val repo: AppRepository,
     private val menu: AppMenu,
+    private val undo: Undo,
     /** An app was put on the home screen or taken off it. */
     private val redrawHome: () -> Unit,
     /** How many apps the home screen has room for. */
@@ -97,7 +98,7 @@ class Drawer(
     })
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun onDrawerTouch(@Suppress("UNUSED_PARAMETER") view: View, event: MotionEvent): Boolean {
+    fun onTouch(@Suppress("UNUSED_PARAMETER") view: View, event: MotionEvent): Boolean {
         swipeDown.onTouchEvent(event)
         return true
     }
@@ -113,7 +114,7 @@ class Drawer(
         search.viewTreeObserver.addOnTouchModeChangeListener { inTouchMode ->
             search.isCursorVisible = !inTouchMode
         }
-        binding.drawer.setOnTouchListener(::onDrawerTouch)
+        binding.drawer.setOnTouchListener(::onTouch)
         binding.drawerSettings.setOnClickListener {
             close()
             openSettings()
@@ -155,7 +156,9 @@ class Drawer(
             override fun afterTextChanged(s: Editable?) {
                 // What you type makes a new list, which starts at the top wherever you'd scrolled to
                 userScrolled = false
-                if (isOpen) update(typed = true)
+                if (!isOpen) return
+                undo.dismiss()
+                update(typed = true)
             }
         })
         // Enter opens the first app listed
@@ -216,6 +219,7 @@ class Drawer(
     }
 
     fun open(query: String? = null) {
+        undo.dismiss()
         placeHeader()
         isOpen = true
         inPrivateSpace = false
@@ -247,6 +251,7 @@ class Drawer(
         unlockRequestedAt = NO_REQUEST
         keepOpenWhileAway = false
         menu.dismiss()
+        undo.dismiss()
         hideKeyboard()
         binding.drawerEmpty.removeCallbacks(showLoading)
         binding.drawerEmpty.isVisible = false
@@ -450,7 +455,7 @@ class Drawer(
                 entry = row.entry,
                 extras = homeItems(row.entry),
                 canHide = row.entry.appKey !in prefs.hiddenApps,
-                onHidden = { update() },
+                onHide = { update() },
             )
         }
     }
@@ -461,11 +466,7 @@ class Drawer(
         val target = entry.target
         val onHome = prefs.homeApps
         return when {
-            target in onHome -> listOf(AppMenu.Extra(R.string.remove_from_home) {
-                prefs.removeHomeApp(target)
-                redrawHome()
-                Apps.toast(activity, R.string.removed_from_home)
-            })
+            target in onHome -> listOf(AppMenu.Extra(R.string.remove_from_home) { menu.removeFromHome(target, redrawHome) })
             onHome.size < homeCapacity() -> listOf(AppMenu.Extra(R.string.add_to_home_screen) {
                 if (prefs.addHomeApp(target)) {
                     redrawHome()
