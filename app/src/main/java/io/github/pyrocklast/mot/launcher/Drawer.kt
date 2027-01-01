@@ -357,15 +357,15 @@ class Drawer(
         val now = System.currentTimeMillis()
 
         // Your apps, then a small "Private space" row; or Private Space's apps, then "Lock".
-        // The two never mix, in the list or in search.
+        // The two never mix, in the list or in search. An app you've hidden shows when you
+        // search for its whole name.
         val rows = ArrayList<DrawerRow>()
         var matches = apps.filter {
-            (it.profile == Profile.PRIVATE) == inPrivateSpace && it.appKey !in hidden &&
-                Search.matches(it.searchText, query)
+            (it.profile == Profile.PRIVATE) == inPrivateSpace && it.isFoundBy(query, hidden = it.appKey in hidden)
         }
         // Searching, the names that start with what you typed come first, then those with a word
         // that does, then the rest; alphabetical within each (the sort keeps the list's order)
-        if (query.isNotEmpty()) matches = matches.sortedBy { Search.rank(it.searchText, it.searchWords, query) }
+        if (query.isNotEmpty()) matches = matches.sortedBy { it.rank(query) }
         matches.mapTo(rows) { DrawerRow.App(it, isNew = it.isNew(now)) }
         // Last, Private Space's row, or Lock inside it. If you've asked Android to hide it while
         // it's locked, it only shows when you type its whole name, as on Pixel phones; it shows
@@ -449,6 +449,7 @@ class Drawer(
                 anchor = view,
                 entry = row.entry,
                 extras = homeItems(row.entry),
+                canHide = row.entry.appKey !in prefs.hiddenApps,
                 onHidden = { update() },
             )
         }

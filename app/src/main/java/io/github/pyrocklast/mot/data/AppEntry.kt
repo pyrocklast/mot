@@ -26,11 +26,19 @@ data class AppEntry(
     /** For your name for it and hiding it; see [AppTarget.appKey]. */
     val appKey: String get() = target.appKey
 
-    /** The name prepared for search: lower case, no accents, no separators. */
-    val searchText: String = Search.normalize(label)
+    /** What search finds it by: the name shown, and the app's own if you've renamed it. */
+    private val searchNames = listOf(label, ownLabel).distinct().map { Search.Name(it) }
 
-    /** Its words, prepared the same way, so search can put names whose words start with the query first. */
-    val searchWords: List<String> = Search.words(label)
+    /**
+     * Whether a search finds it, [query] being normalised. An app you've [hidden] takes its whole
+     * name, as a hidden Private Space does.
+     */
+    fun isFoundBy(query: String, hidden: Boolean = false): Boolean =
+        if (hidden) query.isNotEmpty() && searchNames.any { it.text == query }
+        else searchNames.any { Search.matches(it.text, query) }
+
+    /** [Search.rank] for whichever of its names matches best. */
+    fun rank(query: String): Int = searchNames.minOf { Search.rank(it.text, it.words, query) }
 
     private companion object {
         const val NEW_FOR_MS = 24 * 60 * 60 * 1000L

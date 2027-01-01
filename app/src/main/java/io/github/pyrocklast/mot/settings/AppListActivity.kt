@@ -117,8 +117,8 @@ class AppListActivity : SettingsScreen() {
             // Changing a home app, the others already there aren't offered again
             val onHome = if (slot is Slot.Home) prefs.homeApps.toSet() - setOfNotNull(chosen) else emptySet()
             // Best matches first, as in the drawer
-            val matches = apps.filter { it.target !in onHome && Search.matches(it.searchText, query) }
-            if (query.isEmpty()) matches else matches.sortedBy { Search.rank(it.searchText, it.searchWords, query) }
+            val matches = apps.filter { it.target !in onHome && it.isFoundBy(query) }
+            if (query.isEmpty()) matches else matches.sortedBy { it.rank(query) }
         } else {
             apps.filter { it.appKey in listed }
         }

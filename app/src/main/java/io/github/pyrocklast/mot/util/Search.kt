@@ -22,6 +22,12 @@ object Search {
     fun words(text: CharSequence): List<String> =
         text.split(separators).map(::normalize).filter { it.isNotEmpty() }
 
+    /** A name prepared for searching: the whole of it normalised, and each word of it. */
+    class Name(name: CharSequence) {
+        val text: String = normalize(name)
+        val words: List<String> = Search.words(name)
+    }
+
     /** Whether a name, already passed through [normalize], matches a query that also was. */
     fun matches(normalizedName: String, normalizedQuery: String): Boolean =
         normalizedQuery.isEmpty() || normalizedName.contains(normalizedQuery)

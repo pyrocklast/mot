@@ -36,7 +36,7 @@ class AppMenu(
 
     /**
      * Shows the menu next to [anchor]. [onHidden] runs after the app is hidden from the drawer;
-     * [canHide] is false where hiding makes no sense (on the home screen).
+     * [canHide] is false where hiding makes no sense (on the home screen, or for an app already hidden).
      */
     fun show(
         anchor: View,
