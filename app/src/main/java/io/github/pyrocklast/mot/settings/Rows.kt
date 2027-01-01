@@ -99,32 +99,13 @@ open class Row(val view: View) {
             val anyShown = (0 until groupRows.childCount).any { groupRows.getChildAt(it).isVisible }
             (groupRows.parent as? View)?.isVisible = anyShown
         }
-
-    /** A disabled row is greyed out (by its text colours' disabled state) and takes no taps. */
-    var isEnabled: Boolean
-        get() = view.isEnabled
-        set(value) = view.setEnabledWithChildren(value)
-
-    private fun View.setEnabledWithChildren(enabled: Boolean) {
-        isEnabled = enabled
-        if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).setEnabledWithChildren(enabled)
-    }
 }
 
-/**
- * A row with a switch: tapping anywhere on it flips the switch. [summaryOff] shows under the
- * title while it's off.
- */
+/** A row with a switch: tapping anywhere on it flips the switch. */
 class SwitchRow(view: View) : Row(view) {
     private val switch: Switch = view.findViewById(R.id.rowSwitch)
 
     var onChange: (Boolean) -> Unit = {}
-
-    var summaryOff: CharSequence? = null
-        set(value) {
-            field = value
-            showSummary()
-        }
 
     // Setting isChecked isn't a change of yours, so it doesn't call onChange
     private var settingChecked = false
@@ -135,16 +116,12 @@ class SwitchRow(view: View) : Row(view) {
             settingChecked = true
             switch.isChecked = value
             settingChecked = false
-            showSummary()
         }
 
     init {
         view.setOnClickListener { switch.toggle() }
         // A tap on the row, or a slide of the switch itself
-        switch.setOnCheckedChangeListener { _, isOn ->
-            showSummary()
-            if (!settingChecked) onChange(isOn)
-        }
+        switch.setOnCheckedChangeListener { _, isOn -> if (!settingChecked) onChange(isOn) }
         // TalkBack reads the row as a switch, e.g. "Show keyboard, switch, on"
         view.accessibilityDelegate = object : View.AccessibilityDelegate() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
@@ -154,9 +131,5 @@ class SwitchRow(view: View) : Row(view) {
                 info.isChecked = switch.isChecked
             }
         }
-    }
-
-    private fun showSummary() {
-        summary = if (switch.isChecked) null else summaryOff
     }
 }
