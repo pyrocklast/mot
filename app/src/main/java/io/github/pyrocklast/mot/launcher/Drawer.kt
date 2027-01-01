@@ -33,17 +33,14 @@ import io.github.pyrocklast.mot.util.HomeFit
 import io.github.pyrocklast.mot.util.Search
 import io.github.pyrocklast.mot.util.alignInk
 
-/**
- * The app drawer, a panel over the home screen. It lists your apps for opening, or, when
- * [open] is given a [Slot], for choosing the app that spot opens.
- */
+/** The app drawer, a panel over the home screen: all your apps, to search and open. */
 class Drawer(
     private val activity: Activity,
     private val binding: ActivityLauncherBinding,
     private val prefs: Prefs,
     private val repo: AppRepository,
     private val menu: AppMenu,
-    /** An app was chosen for a spot, or put on the home screen or taken off it. */
+    /** An app was put on the home screen or taken off it. */
     private val redrawHome: () -> Unit,
     /** How many apps the home screen has room for. */
     private val homeCapacity: () -> Int,
@@ -60,8 +57,6 @@ class Drawer(
     fun onLauncherResumed() {
         keepOpenWhileAway = false
     }
-
-    private var choosingFor: Slot? = null
 
     /** Showing Private Space's apps instead of yours. */
     private var inPrivateSpace = false
@@ -220,9 +215,7 @@ class Drawer(
         settings.translationY = (top - settings.measuredHeight).toFloat()
     }
 
-    fun open(slot: Slot? = null, query: String? = null) {
-        choosingFor = slot
-        binding.drawerSettings.isVisible = slot == null
+    fun open(query: String? = null) {
         placeHeader()
         isOpen = true
         inPrivateSpace = false
@@ -250,7 +243,6 @@ class Drawer(
     fun close(animate: Boolean = true) {
         if (!isOpen) return
         isOpen = false
-        choosingFor = null
         inPrivateSpace = false
         unlockRequestedAt = NO_REQUEST
         keepOpenWhileAway = false
@@ -361,10 +353,7 @@ class Drawer(
         }
 
         val query = Search.normalize(search.text ?: "")
-        val choosing = choosingFor != null
-        val hidden = if (choosing) emptySet() else prefs.hiddenApps
-        // Choosing a home app, the ones already there aren't offered again
-        val onHome = if (choosingFor is Slot.Home) prefs.homeApps.toSet() else emptySet()
+        val hidden = prefs.hiddenApps
         val now = System.currentTimeMillis()
 
         // Your apps, then a small "Private space" row; or Private Space's apps, then "Lock".
@@ -372,7 +361,7 @@ class Drawer(
         val rows = ArrayList<DrawerRow>()
         var matches = apps.filter {
             (it.profile == Profile.PRIVATE) == inPrivateSpace && it.appKey !in hidden &&
-                it.target !in onHome && Search.matches(it.searchText, query)
+                Search.matches(it.searchText, query)
         }
         // Searching, the names that start with what you typed come first, then those with a word
         // that does, then the rest; alphabetical within each (the sort keeps the list's order)
@@ -393,7 +382,7 @@ class Drawer(
         showWhyEmpty(empty = rows.isEmpty(), loading = repo.apps.value == null, searching = query.isNotEmpty())
         adapter.submitList(rows) {
             if (!userScrolled) list.scrollToPosition(0)
-            if (typed && !choosing) maybeOpenOnlyMatch()
+            if (typed) maybeOpenOnlyMatch()
         }
     }
 
@@ -448,17 +437,8 @@ class Drawer(
                 repo.setPrivateSpaceLocked(true)
                 showPrivateSpace(false)
             }
-            is DrawerRow.App -> {
-                val slot = choosingFor
-                if (slot != null) {
-                    slot.save(prefs, row.entry.target)
-                    close()
-                    redrawHome()
-                } else {
-                    // The drawer closes when the app covers the launcher (LauncherActivity.onStop)
-                    Apps.open(activity, row.entry.target, view)
-                }
-            }
+            // The drawer closes when the app covers the launcher (LauncherActivity.onStop)
+            is DrawerRow.App -> Apps.open(activity, row.entry.target, view)
         }
     }
 
@@ -468,8 +448,7 @@ class Drawer(
             is DrawerRow.App -> menu.show(
                 anchor = view,
                 entry = row.entry,
-                extras = if (choosingFor == null) homeItems(row.entry) else emptyList(),
-                canHide = choosingFor == null,
+                extras = homeItems(row.entry),
                 onHidden = { update() },
             )
         }
@@ -511,13 +490,7 @@ class Drawer(
     // figure does, so opening the drawer puts it in the time's place; what you type keeps that
     // place rather than shifting a little with each first letter.
     private fun setSearchHint() {
-        search.hint = activity.getString(
-            when {
-                inPrivateSpace -> R.string.private_space
-                choosingFor != null -> R.string.choose_an_app
-                else -> R.string.search_hint
-            }
-        )
+        search.hint = activity.getString(if (inPrivateSpace) R.string.private_space else R.string.search_hint)
         search.alignInk(search.hint)
     }
 

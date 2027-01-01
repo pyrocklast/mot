@@ -23,6 +23,7 @@ import io.github.pyrocklast.mot.data.AppEntry
 import io.github.pyrocklast.mot.data.AppRepository
 import io.github.pyrocklast.mot.data.Prefs
 import io.github.pyrocklast.mot.databinding.ActivityLauncherBinding
+import io.github.pyrocklast.mot.settings.AppListActivity
 import io.github.pyrocklast.mot.settings.SettingsActivity
 import io.github.pyrocklast.mot.util.Apps
 import io.github.pyrocklast.mot.util.KeyAction
@@ -119,7 +120,8 @@ class LauncherActivity : ComponentActivity() {
             prefs = prefs,
             repo = repo,
             menu = menu,
-            openDrawer = { slot -> drawer.open(slot) },
+            openDrawer = { drawer.open() },
+            chooseApp = { slot -> startActivity(AppListActivity.chooseApp(this, slot)) },
             openSettings = ::openSettings,
             requestHomeRole = ::requestHomeRole,
         )

@@ -62,7 +62,7 @@
             android:exported="false"
             android:label="@string/settings" />
 
-        <!-- Settings' other screen: lists of apps, to choose one or see the hidden ones -->
+        <!-- Lists of apps, to choose one (from settings or the home screen) or see the hidden ones -->
         <activity
             android:name=".settings.AppListActivity"
             android:exported="false"

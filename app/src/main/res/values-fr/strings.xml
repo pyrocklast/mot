@@ -22,7 +22,6 @@
     <!-- Tiroir d'applications -->
     <string name="search_hint">Rechercher</string>
     <string name="search_apps">Rechercher des applications</string>
-    <string name="choose_an_app">Choisir une application</string>
     <string name="choose_clock_app">Choisir une application d\'horloge</string>
     <string name="choose_calendar_app">Choisir une application d\'agenda</string>
     <string name="choose_left_swipe_app">Choisir l\'application du balayage à gauche</string>

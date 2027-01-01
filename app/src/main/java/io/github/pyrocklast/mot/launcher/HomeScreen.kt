@@ -48,7 +48,9 @@ class HomeScreen(
     private val prefs: Prefs,
     private val repo: AppRepository,
     private val menu: AppMenu,
-    private val openDrawer: (Slot?) -> Unit,
+    private val openDrawer: () -> Unit,
+    /** Opens the list of apps to choose one for a spot. */
+    private val chooseApp: (Slot) -> Unit,
     private val openSettings: () -> Unit,
     private val requestHomeRole: () -> Unit,
 ) {
@@ -91,7 +93,7 @@ class HomeScreen(
                 if (dx < 0) swipe(left = true) else swipe(left = false)
             } else {
                 if (abs(dy) < minSwipeDistance || abs(velocityY) < minVelocity) return false
-                if (dy < 0) openDrawer(null) else Apps.expandNotifications(context)
+                if (dy < 0) openDrawer() else Apps.expandNotifications(context)
             }
             return true
         }
@@ -116,7 +118,7 @@ class HomeScreen(
         binding.home.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         binding.home.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         ViewCompat.addAccessibilityAction(binding.home, context.getString(R.string.action_open_app_drawer)) { _, _ ->
-            openDrawer(null)
+            openDrawer()
             true
         }
         ViewCompat.addAccessibilityAction(binding.home, context.getString(R.string.action_open_settings)) { _, _ ->
@@ -162,8 +164,7 @@ class HomeScreen(
         capacity = if (tallest == displayHeight) fit.capacity
         else HomeFit.layout(context, prefs, tallest, topInset, bottomInset).capacity
 
-        // The time and date, sized for the screen, the date's capitals tucked in under the time.
-        // With the status bar hidden, they move up into its space.
+        // The time and date, sized for the screen, the date's capitals tucked in under the time
         binding.clock.isVisible = prefs.showTime
         binding.date.isVisible = prefs.showDate
         binding.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit.timeSize)
@@ -211,7 +212,7 @@ class HomeScreen(
             // taps, and TalkBack gets an action
             describeForTalkBack(
                 view, R.string.home_all_apps_description, R.string.home_all_apps_description,
-            ) { openDrawer(null) }
+            ) { openDrawer() }
             overflowView = view
             binding.homeApps.addView(view)
         }
@@ -399,7 +400,7 @@ class HomeScreen(
             null -> Unit
             binding.clock -> openOrDefault(prefs.clockApp, DefaultApp.CLOCK, view)
             binding.date -> openOrDefault(prefs.calendarApp, DefaultApp.CALENDAR, view)
-            overflowView -> openDrawer(null)
+            overflowView -> openDrawer()
             else -> shown.getOrNull(appViews.indexOf(view))?.let { Apps.open(context, it, view) }
         }
     }
@@ -407,9 +408,9 @@ class HomeScreen(
     private fun longPress(view: View?) {
         when (view) {
             null -> openSettings()
-            binding.clock -> openDrawer(Slot.Clock)
-            binding.date -> openDrawer(Slot.Calendar)
-            overflowView -> openDrawer(null)
+            binding.clock -> chooseApp(Slot.Clock)
+            binding.date -> chooseApp(Slot.Calendar)
+            overflowView -> openDrawer()
             else -> homeAppMenu(view, appViews.indexOf(view))
         }
     }
@@ -431,7 +432,7 @@ class HomeScreen(
             popup.menu.add(0, HOME_REMOVE, 1, R.string.remove_from_home)
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    HOME_CHANGE -> openDrawer(Slot.Home(target))
+                    HOME_CHANGE -> chooseApp(Slot.Home(target))
                     HOME_REMOVE -> remove()
                 }
                 true
@@ -447,7 +448,7 @@ class HomeScreen(
             // Hiding is about the drawer: it's done there
             canHide = false,
             extras = listOf(
-                AppMenu.Extra(R.string.change_app) { openDrawer(Slot.Home(target)) },
+                AppMenu.Extra(R.string.change_app) { chooseApp(Slot.Home(target)) },
                 AppMenu.Extra(R.string.remove_from_home, remove),
             ),
         )
@@ -503,7 +504,7 @@ class HomeScreen(
             when (Keys.action(keyCode)) {
                 KeyAction.OPEN -> onOpen(host)
                 KeyAction.MENU -> longPress(host)
-                KeyAction.DRAWER -> openDrawer(null)
+                KeyAction.DRAWER -> openDrawer()
                 else -> return@setOnKeyListener false
             }
             true

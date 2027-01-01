@@ -20,7 +20,7 @@ sealed interface Slot {
         SwipeRight -> prefs.swipeRightApp = target
     }
 
-    /** For passing a slot to the settings screen's app picker. */
+    /** For passing a slot to the list of apps it's chosen from. */
     fun encode(): String = when (this) {
         is Home -> "home:" + current.encode()
         Clock -> "clock"

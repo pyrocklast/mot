@@ -33,8 +33,9 @@ import kotlinx.coroutines.launch
 
 /**
  * A list of apps in the settings' own style, for two jobs:
- * - choosing the app a swipe, the time or the date opens (hidden apps included), with Android's
- *   own app first, and a tick on the one in use, or
+ * - choosing an app (hidden apps included), with a tick on the one in use: what a swipe, the time
+ *   or the date opens, with Android's own app first, or what takes a home app's place. It's opened
+ *   from settings and from the home screen alike, or
  * - hidden apps: tap one to open it, or turn its switch off to show it in the drawer again.
  */
 class AppListActivity : SettingsScreen() {
@@ -101,19 +102,22 @@ class AppListActivity : SettingsScreen() {
 
     private fun update() {
         hidden = prefs.hiddenApps
-        chosen = when (slot) {
+        chosen = when (val slot = slot) {
+            is Slot.Home -> slot.current
             Slot.Clock -> prefs.clockApp
             Slot.Calendar -> prefs.calendarApp
             Slot.SwipeLeft -> prefs.swipeLeftApp
             Slot.SwipeRight -> prefs.swipeRightApp
-            else -> null
+            null -> null
         }
         val loadedApps = repo.apps.value
         val apps = loadedApps.orEmpty()
         val query = if (slot != null) Search.normalize(binding.search.text ?: "") else ""
         val rows = if (slot != null) {
+            // Changing a home app, the others already there aren't offered again
+            val onHome = if (slot is Slot.Home) prefs.homeApps.toSet() - setOfNotNull(chosen) else emptySet()
             // Best matches first, as in the drawer
-            val matches = apps.filter { Search.matches(it.searchText, query) }
+            val matches = apps.filter { it.target !in onHome && Search.matches(it.searchText, query) }
             if (query.isEmpty()) matches else matches.sortedBy { Search.rank(it.searchText, it.searchWords, query) }
         } else {
             apps.filter { it.appKey in listed }

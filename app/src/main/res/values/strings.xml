@@ -26,7 +26,6 @@
     <!-- The drawer's search, before you type -->
     <string name="search_hint">Search</string>
     <string name="search_apps">Search apps</string>
-    <string name="choose_an_app">Choose an app</string>
     <string name="choose_clock_app">Choose a clock app</string>
     <string name="choose_calendar_app">Choose a calendar app</string>
     <string name="choose_left_swipe_app">Choose the app for swipe left</string>
